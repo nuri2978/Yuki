@@ -15,7 +15,7 @@ def _env_bool(name: str, default: bool) -> bool:
 @dataclass
 class Config:
     # Ollama'daki model etiketi. `ollama list` ile kendi etiketinizi kontrol edin.
-    model: str = field(default_factory=lambda: os.environ.get("YUKI_MODEL", "qwen3.5:1b"))
+    model: str = field(default_factory=lambda: os.environ.get("YUKI_MODEL", "qwen3.5:0.8b"))
     ollama_url: str = field(
         default_factory=lambda: os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
     )

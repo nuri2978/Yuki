@@ -1,6 +1,6 @@
 # Yuki 🧠🔎
 
-Telefonunda veya bilgisayarında **Ollama + Qwen3.5 (1B)** ile çalışan, Türkçe konuşan kişisel asistan.
+Telefonunda veya bilgisayarında **Ollama + Qwen3.5 (0.8B, yani yaklaşık 1B)** ile çalışan, Türkçe konuşan kişisel asistan.
 
 - **İnternette araştırır:** DuckDuckGo'da arar, ilk sayfaları okur, kaynak göstererek özetler (API anahtarı gerekmez).
 - **Hafıza:** Yalnızca *açıkça söylediğin* bilgileri kalıcı olarak hatırlar. Program kapansa da unutmaz.
@@ -37,7 +37,7 @@ Telefonunda veya bilgisayarında **Ollama + Qwen3.5 (1B)** ile çalışan, Türk
 iOS'ta Ollama/Python çalıştırılamadığı için Yuki bilgisayarında çalışır, iPhone aynı Wi-Fi'den bağlanır:
 
 ```bash
-ollama pull qwen3.5:1b
+ollama pull qwen3.5:0.8b
 pip install -r requirements.txt
 python -m yuki web --host 0.0.0.0
 ```
@@ -49,14 +49,14 @@ Anahtar her başlatmada değişir.
 ### Bilgisayarda (terminal)
 
 ```bash
-ollama pull qwen3.5:1b
+ollama pull qwen3.5:0.8b
 pip install -r requirements.txt
 python -m yuki           # terminalde sohbet
 python -m yuki web       # tarayıcıda sohbet
 ```
 
-> Ollama'daki model etiketi farklıysa (ör. `qwen3.5:0.8b`) `YUKI_MODEL` ile belirt:
-> `YUKI_MODEL=qwen3.5:0.8b bash termux/yuki.sh`
+> Daha akıllı ama biraz daha yavaş bir model istersen `qwen3.5:2b` kullanabilirsin:
+> `ollama pull qwen3.5:2b && YUKI_MODEL=qwen3.5:2b python -m yuki web`
 >
 > `pip install ddgs` isteğe bağlıdır ve aramayı biraz daha sağlam yapar. Telefonda kurulamazsa
 > sorun değil, Yuki onsuz da arar.
@@ -108,7 +108,7 @@ araştırma sonuçlarını özetler.
 
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
-| `YUKI_MODEL` | `qwen3.5:1b` | Ollama model etiketi |
+| `YUKI_MODEL` | `qwen3.5:0.8b` | Ollama model etiketi |
 | `OLLAMA_HOST` | `http://localhost:11434` | Ollama adresi |
 | `YUKI_THINK` | `false` | Qwen'in düşünme modu (küçük modelde yavaşlatır) |
 | `YUKI_MEMORY_FILE` | `~/.yuki/hafiza.json` | Hafıza dosyası |

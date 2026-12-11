@@ -2,7 +2,7 @@
 # Yuki'yi Android telefona (Termux) kurar.  Kullanım:  bash termux/kurulum.sh
 set -e
 cd "$(dirname "$0")/.."
-MODEL="${YUKI_MODEL:-qwen3.5:1b}"
+MODEL="${YUKI_MODEL:-qwen3.5:0.8b}"
 
 echo "==> Paketler kuruluyor (python, ollama)..."
 pkg update -y
