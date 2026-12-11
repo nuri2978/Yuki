@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Yuki</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --surface: #ffffff; --text: #1d1e21; --muted: #6b6d73;
+    --line: #e4e2dd; --accent: #3f5bd8; --accent-text: #ffffff; --me: #3f5bd8;
+    --danger: #c23b3b; --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16171a; --surface: #222327; --text: #ececee; --muted: #9a9ca3;
+      --line: #33353a; --accent: #7d93ff; --accent-text: #0f1220; --me: #3b4fae;
+      --danger: #ff7a7a;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; height: 100dvh;
+  }
+  header {
+    display: flex; align-items: center; gap: 12px;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    border-bottom: 1px solid var(--line); background: var(--bg);
+  }
+  header h1 { font-size: 19px; margin: 0; font-weight: 650; }
+  header .model { color: var(--muted); font-size: 13px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn {
+    border: 1px solid var(--line); background: var(--surface); color: var(--text);
+    border-radius: 999px; padding: 8px 14px; font-size: 15px; min-height: 40px;
+  }
+  main { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+  .msg { max-width: 88%; padding: 10px 14px; border-radius: var(--radius); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.me { align-self: flex-end; background: var(--me); color: #fff; border-bottom-right-radius: 6px; }
+  .msg.bot { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+  .msg.bot a { color: var(--accent); }
+  .msg.me a { color: #fff; }
+  .msg.typing::after { content: "▍"; animation: blink 1s steps(1) infinite; color: var(--muted); }
+  @keyframes blink { 50% { opacity: 0; } }
+  .welcome { color: var(--muted); text-align: center; margin: auto 8px; font-size: 15px; }
+  .welcome strong { color: var(--text); display: block; font-size: 18px; margin-bottom: 6px; }
+  .chips { display: flex; gap: 8px; padding: 8px 12px 0; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+    border-radius: 999px; padding: 7px 14px; font-size: 14px; min-height: 36px;
+  }
+  form {
+    display: flex; gap: 8px; align-items: flex-end;
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  textarea {
+    flex: 1; resize: none; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+    border-radius: 22px; padding: 11px 16px; font: inherit; font-size: 16px; max-height: 140px; min-height: 46px;
+  }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .send {
+    width: 46px; height: 46px; border-radius: 50%; border: 0; flex: none;
+    background: var(--accent); color: var(--accent-text); font-size: 20px;
+  }
+  .send:disabled { opacity: .45; }
+  /* Hafıza paneli */
+  .sheet-bg { position: fixed; inset: 0; background: rgb(0 0 0 / .35); display: none; }
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; max-height: 78dvh; display: none; flex-direction: column;
+    background: var(--bg); border-radius: 20px 20px 0 0; padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 30px rgb(0 0 0 / .2);
+  }
+  .open .sheet-bg { display: block; }
+  .open .sheet { display: flex; }
+  .grabber { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 4px auto 10px; }
+  .sheet h2 { margin: 0 0 4px; font-size: 18px; }
+  .sheet p.hint { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .mem-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+  .mem-list li { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .mem-list .no { color: var(--muted); font-size: 13px; min-width: 28px; }
+  .mem-list .txt { flex: 1; overflow-wrap: anywhere; }
+  .del { border: 1px solid var(--line); background: var(--surface); color: var(--danger); border-radius: 999px; padding: 6px 12px; font-size: 14px; min-height: 36px; }
+  .empty { color: var(--muted); padding: 16px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Yuki</h1>
+  <span class="model" id="model"></span>
+  <button class="icon-btn" id="memBtn" type="button" aria-label="Hafıza">🧠 <span id="memCount">0</span></button>
+</header>
+
+<main id="chat" aria-live="polite">
+  <div class="welcome" id="welcome">
+    <strong>Merhaba, ben Yuki 👋</strong>
+    Bana soru sorabilir, internette araştırma yaptırabilirsin.<br>
+    "Hatırla: …" dediğin şeyleri unutmam; "… unut" dediğinde tamamen silerim.
+  </div>
+</main>
+
+<div class="chips" role="toolbar" aria-label="Kısayollar">
+  <button class="chip" type="button" data-fill="Araştır: ">🔎 Araştır</button>
+  <button class="chip" type="button" data-fill="Hatırla: ">🧠 Hatırla</button>
+  <button class="chip" type="button" data-fill="Unut: ">🗑️ Unut</button>
+  <button class="chip" type="button" data-action="reset">↺ Yeni sohbet</button>
+</div>
+
+<form id="form">
+  <textarea id="input" rows="1" placeholder="Mesaj yaz…" enterkeyhint="send" autocomplete="off"></textarea>
+  <button class="send" id="send" type="submit" aria-label="Gönder">➤</button>
+</form>
+
+<div id="sheetWrap">
+  <div class="sheet-bg" id="sheetBg"></div>
+  <section class="sheet" role="dialog" aria-label="Hafıza">
+    <div class="grabber"></div>
+    <h2>Hafızam</h2>
+    <p class="hint">Sildiğin bilgi dosyadan tamamen kaldırılır.</p>
+    <ul class="mem-list" id="memList"></ul>
+  </section>
+</div>
+
+<script>
+const key = new URLSearchParams(location.search).get("k") || "";
+const headers = key ? { "X-Yuki-Key": key } : {};
+const $ = (id) => document.getElementById(id);
+const chat = $("chat"), input = $("input"), send = $("send");
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function render(text) {
+  let html = escapeHtml(text);
+  html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  html = html.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  return html;
+}
+function addMessage(text, who) {
+  $("welcome")?.remove();
+  const div = document.createElement("div");
+  div.className = "msg " + who;
+  div.innerHTML = render(text);
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+async function refreshStatus() {
+  try {
+    const r = await fetch("/api/durum", { headers });
+    const d = await r.json();
+    $("model").textContent = d.model;
+    $("memCount").textContent = d.hafiza;
+  } catch {}
+}
+
+async function sendMessage(text) {
+  addMessage(text, "me");
+  const bubble = addMessage("", "bot");
+  bubble.classList.add("typing");
+  send.disabled = true;
+  let full = "";
+  try {
+    const r = await fetch("/api/mesaj", {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text }),
+    });
+    if (!r.ok) throw new Error("Sunucu hatası " + r.status);
+    const reader = r.body.getReader();
+    const decoder = new TextDecoder();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      full += decoder.decode(value, { stream: true });
+      bubble.innerHTML = render(full);
+      chat.scrollTop = chat.scrollHeight;
+    }
+  } catch (e) {
+    full += (full ? "\n" : "") + "[Bağlantı hatası] Yuki çalışıyor mu? " + e.message;
+    bubble.innerHTML = render(full);
+  } finally {
+    bubble.classList.remove("typing");
+    send.disabled = false;
+    refreshStatus();
+  }
+}
+
+$("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text || send.disabled) return;
+  input.value = "";
+  autosize();
+  sendMessage(text);
+});
+input.addEventListener("keydown", (e) => {
+  // Bilgisayar klavyesinde Enter gönderir; telefonda klavyenin gönder tuşu kullanılır.
+  if (e.key === "Enter" && !e.shiftKey && !matchMedia("(pointer: coarse)").matches) {
+    e.preventDefault();
+    $("form").requestSubmit();
+  }
+});
+function autosize() {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 140) + "px";
+}
+input.addEventListener("input", autosize);
+
+document.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("click", async () => {
+  if (chip.dataset.action === "reset") {
+    await fetch("/api/temizle", { method: "POST", headers });
+    chat.innerHTML = "";
+    addMessage("Yeni sohbet başladı. Hafızamdaki bilgiler duruyor.", "bot");
+    return;
+  }
+  input.value = chip.dataset.fill;
+  input.focus();
+  autosize();
+}));
+
+// Hafıza paneli
+async function loadMemories() {
+  const r = await fetch("/api/hafiza", { headers });
+  showMemories(await r.json());
+}
+function showMemories(items) {
+  const list = $("memList");
+  list.innerHTML = "";
+  $("memCount").textContent = items.length;
+  if (!items.length) {
+    list.innerHTML = '<li class="empty">Hafızam boş. "Hatırla: …" diyerek bir şey kaydedebilirsin.</li>';
+    return;
+  }
+  for (const m of items) {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="no">#${m.id}</span><span class="txt">${escapeHtml(m.text)}</span>`;
+    const del = document.createElement("button");
+    del.className = "del"; del.type = "button"; del.textContent = "Unut";
+    del.addEventListener("click", async () => {
+      if (!confirm(`Bunu unutayım mı?\n\n${m.text}`)) return;
+      const r = await fetch("/api/hafiza/" + m.id, { method: "DELETE", headers });
+      showMemories((await r.json()).hafiza);
+    });
+    li.appendChild(del);
+    list.appendChild(li);
+  }
+}
+$("memBtn").addEventListener("click", () => { $("sheetWrap").classList.add("open"); loadMemories(); });
+$("sheetBg").addEventListener("click", () => $("sheetWrap").classList.remove("open"));
+
+refreshStatus();
+</script>
+</body>
+</html>

@@ -1,27 +1,65 @@
 # Yuki 🧠🔎
 
-Bilgisayarında **Ollama + Qwen3.5 (1B)** ile çalışan, Türkçe konuşan kişisel asistan.
+Telefonunda veya bilgisayarında **Ollama + Qwen3.5 (1B)** ile çalışan, Türkçe konuşan kişisel asistan.
 
 - **İnternette araştırır:** DuckDuckGo'da arar, ilk sayfaları okur, kaynak göstererek özetler (API anahtarı gerekmez).
 - **Hafıza:** Yalnızca *açıkça söylediğin* bilgileri kalıcı olarak hatırlar. Program kapansa da unutmaz.
 - **Unutma:** "Unut" dediğin bilgiyi hafıza dosyasından **tamamen siler**. Arşiv ya da çöp kutusu yoktur, yer kaplamaz.
 
-## Kurulum
+## 📱 Telefonda kullanım
+
+### Android: her şey telefonda çalışır
+
+1. **Termux**'u [F-Droid](https://f-droid.org/packages/com.termux/) ya da
+   [GitHub](https://github.com/termux/termux-app/releases) üzerinden kur. (Play Store sürümü eski, onu kullanma.)
+2. Termux'u açıp şunları yaz:
+   ```bash
+   pkg install -y git
+   git clone https://github.com/nuri2978/Yuki.git && cd Yuki
+   bash termux/kurulum.sh      # python + ollama + model (~1 GB, Wi-Fi önerilir)
+   ```
+3. Her kullanımda:
+   ```bash
+   cd Yuki && bash termux/yuki.sh
+   ```
+   Tarayıcıda Yuki'nin sohbet ekranı açılır (`http://127.0.0.1:8765`). Açılmazsa adresi elle yaz.
+   Chrome menüsünden **"Ana ekrana ekle"** dersen uygulama gibi açılır.
+
+**İpuçları**
+- En az **4 GB RAM** önerilir. Model yaklaşık 1 GB yer kaplar ve cevaplar telefonun işlemcisinde üretilir.
+  Yeni telefonlarda akıcıdır, eski telefonlarda yavaş olabilir.
+- Termux arka plana atılınca Android onu kapatabilir. Betik `termux-wake-lock` kullanıyor.
+  Yine de kapanıyorsa Ayarlar → Uygulamalar → Termux → Pil → **Kısıtlama yok** seç.
+- Kapatmak için Termux'ta `Ctrl+C` (Termux klavye çubuğundaki CTRL + c).
+
+### iPhone: bilgisayarda çalışır, telefondan kullanılır
+
+iOS'ta Ollama/Python çalıştırılamadığı için Yuki bilgisayarında çalışır, iPhone aynı Wi-Fi'den bağlanır:
 
 ```bash
-# 1) Ollama'yı kur: https://ollama.com/download
-# 2) Modeli indir
-ollama pull qwen3.5:1b        # etiket farklıysa: ollama.com/library/qwen3.5
-
-# 3) Yuki
-git clone <bu depo> && cd Yuki
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+ollama pull qwen3.5:1b
 pip install -r requirements.txt
-python -m yuki
+python -m yuki web --host 0.0.0.0
+```
+
+Ekrana `http://192.168.x.x:8765/?k=...` gibi bir adres yazılır. Bu adresi iPhone Safari'de aç, sonra
+Paylaş → **Ana Ekrana Ekle** de. Adresteki `k=...` anahtarı, ağdaki başkalarının hafızana erişmesini engeller.
+Anahtar her başlatmada değişir.
+
+### Bilgisayarda (terminal)
+
+```bash
+ollama pull qwen3.5:1b
+pip install -r requirements.txt
+python -m yuki           # terminalde sohbet
+python -m yuki web       # tarayıcıda sohbet
 ```
 
 > Ollama'daki model etiketi farklıysa (ör. `qwen3.5:0.8b`) `YUKI_MODEL` ile belirt:
-> `YUKI_MODEL=qwen3.5:0.8b python -m yuki`
+> `YUKI_MODEL=qwen3.5:0.8b bash termux/yuki.sh`
+>
+> `pip install ddgs` isteğe bağlıdır ve aramayı biraz daha sağlam yapar. Telefonda kurulamazsa
+> sorun değil, Yuki onsuz da arar.
 
 ## Kullanım
 
@@ -33,7 +71,7 @@ Komut da yazabilirsin, normal cümle de kurabilirsin:
 | Hatırlama | `/hatirla <bilgi>` | "Hatırla: kedimin adı Pamuk", "Kahveyi şekersiz içerim, bunu unutma.", "Aklında tut: ..." |
 | Unutma | `/unut <konu>` veya `/unut #3` | "kedimle ilgili bilgiyi unut", "Unut: doğum günü", "... hafızandan çıkart" |
 | Hepsini unutma | `/unut hepsi` | "hepsini unut", "hafızanı temizle" (onay ister) |
-| Hafızayı göster | `/hafiza` | |
+| Hafızayı göster | `/hafiza` | Telefonda: sağ üstteki 🧠 düğmesi (oradan tek dokunuşla da silebilirsin) |
 | Sohbeti sıfırla | `/temizle` | (hafıza kalır) |
 
 Örnek:
@@ -64,6 +102,7 @@ araştırma sonuçlarını özetler.
 - Hafıza büyürse modele hepsi değil, mesajla **en ilgili** 15 bilgi verilir. Böylece küçük modelin
   bağlamı dolmaz.
 - `yuki/research.py`: arama, sayfa metnini çıkarma ve kaynaklı özet istemi.
+- `yuki/web.py` + `yuki/static/index.html`: telefona uygun sohbet ekranı (ek paket gerektirmez).
 
 ## Ayarlar (ortam değişkenleri)
 

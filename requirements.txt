@@ -1,3 +1,4 @@
 requests>=2.31
 beautifulsoup4>=4.12
-ddgs>=9.0
+# İsteğe bağlı: daha sağlam arama. Telefonda (Termux) kurulmazsa Yuki onsuz da arar.
+# ddgs>=9.0

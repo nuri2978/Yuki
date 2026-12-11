@@ -197,13 +197,18 @@ class Assistant:
         yield "(Silme işlemini iptal ettim.)\n"
         yield from self.handle(message)
 
-    def _do_forget(self, memories: list[Memory]) -> Iterator[str]:
-        removed = self.memory.remove([m.id for m in memories])
+    def forget_ids(self, ids: list[int]) -> list[Memory]:
+        """Verilen numaralı bilgileri hafızadan ve sohbet geçmişinden siler."""
+        removed = self.memory.remove(ids)
         # Sohbet geçmişinde de bu bilgiyi taşıyan mesajları çıkar ki model
         # unutulan şeyi bu oturumda tekrar kullanmasın.
         self.history = [
             msg for msg in self.history
             if not any(similarity(m.text, msg["content"]) >= 0.8 for m in removed)
         ]
+        return removed
+
+    def _do_forget(self, memories: list[Memory]) -> Iterator[str]:
+        removed = self.forget_ids([m.id for m in memories])
         lines = "\n".join(f"  #{m.id}  {m.text}" for m in removed)
         yield f"🗑️ Unuttum ve hafızamdan tamamen sildim:\n{lines}"
