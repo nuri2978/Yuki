@@ -6,6 +6,15 @@ Telefonunda veya bilgisayarında **Ollama + Qwen3.5 (0.8B, yani yaklaşık 1B)**
 - **Hafıza:** Yalnızca *açıkça söylediğin* bilgileri kalıcı olarak hatırlar. Program kapansa da unutmaz.
 - **Unutma:** "Unut" dediğin bilgiyi hafıza dosyasından **tamamen siler**. Arşiv ya da çöp kutusu yoktur, yer kaplamaz.
 
+## 💻 Windows'ta kurulum (en kolay yol)
+
+1. **Python**'u kur: https://www.python.org/downloads/ (kurarken **"Add Python to PATH"** kutusunu işaretle)
+2. **Ollama**'yı kur: https://ollama.com/download
+3. Yuki klasöründeki **`kurulum.bat`** dosyasına çift tıkla. Kütüphaneleri ve modeli (~1 GB) indirir.
+4. Her kullanımda **`yuki.bat`** dosyasına çift tıkla. Tarayıcıda sohbet ekranı açılır.
+
+> `.sh` dosyaları yalnızca Android'deki Termux içindir, Windows'ta kullanılmaz.
+
 ## 📱 Telefonda kullanım
 
 ### Android: her şey telefonda çalışır
